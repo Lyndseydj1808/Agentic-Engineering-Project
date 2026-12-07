@@ -10,20 +10,35 @@ import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
 import java.util.List;
 
+// Tells Spring: "This class contains setup instructions. Read it at startup."
 @Configuration
 public class SecurityConfig {
 
+    // Tells Spring: "Run this method, keep the object it returns, and use it
+    // as the app's security rulebook." Spring Security looks for a
+    // SecurityFilterChain Bean and uses it to guard every incoming request.
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
         http
+                // Turn off CSRF protection. Safe for now because there are no
+                // cookie-based logins to hijack, and leaving it on would block
+                // POST/PUT/DELETE requests from the React app.
                 .csrf(csrf -> csrf.disable())
+
+                // Turn on CORS using the guest list defined in the method below.
                 .cors(cors -> cors.configurationSource(corsConfigurationSource()))
+
+                // Authorization rules: let every request through, no login required.
+                // Change this line when you add real authentication.
                 .authorizeHttpRequests(auth -> auth
                         .anyRequest().permitAll()
                 );
+        // Build the finished rulebook and hand it to Spring.
         return http.build();
     }
 
+    // Another Bean: the CORS guest list. Spring Security picks it up
+    // because the filter chain above points to it.
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration config = new CorsConfiguration();
